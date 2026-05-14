@@ -1,0 +1,635 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Barry Harris Harmony</title>
+<link href="https://fonts.googleapis.com/css2?family=Playfair+Display:ital,wght@0,600;1,400&family=Inter:wght@300;400;500;600&display=swap" rel="stylesheet">
+<style>
+*, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+:root {
+  --bg: #0c0c1a;
+  --surface: #12122a;
+  --surface2: #1a1a38;
+  --border: #252550;
+  --gold: #e8b84b;
+  --gold-dim: #7a5e1e;
+  --teal: #3ecfca;
+  --purple: #9b7fe8;
+  --rose: #f07878;
+  --text: #ddd8c8;
+  --text-dim: #7070a0;
+  --fa: #3ecfca;
+  --fb: #9b7fe8;
+  --fc: #f0904a;
+}
+
+body { font-family: 'Inter', sans-serif; background: var(--bg); color: var(--text); min-height: 100vh; }
+
+/* ── HEADER ── */
+.hdr { text-align: center; padding: 36px 20px 18px; border-bottom: 1px solid var(--border); }
+.hdr h1 { font-family: 'Playfair Display', serif; font-size: clamp(26px, 5vw, 50px); color: var(--gold); letter-spacing: .04em; }
+.hdr p { font-size: 11px; color: var(--text-dim); margin-top: 5px; letter-spacing: .18em; text-transform: uppercase; }
+
+/* ── TABS ── */
+.tabs { display: flex; justify-content: center; gap: 4px; padding: 14px 16px; border-bottom: 1px solid var(--border); flex-wrap: wrap; }
+.tab { background: none; border: 1px solid var(--border); color: var(--text-dim); padding: 7px 16px; border-radius: 20px; font: 500 12px/1 'Inter',sans-serif; cursor: pointer; transition: all .2s; letter-spacing: .04em; }
+.tab:hover { color: var(--text); border-color: var(--gold-dim); }
+.tab.on { background: var(--gold); color: #0c0c1a; border-color: var(--gold); font-weight: 600; }
+
+/* ── PANELS ── */
+.panel { display: none; padding: 28px 18px; max-width: 1080px; margin: 0 auto; }
+.panel.on { display: block; }
+
+.sec-title { font-family: 'Playfair Display', serif; font-size: 22px; color: var(--gold); margin-bottom: 5px; }
+.sec-desc { font-size: 12px; color: var(--text-dim); margin-bottom: 24px; line-height: 1.65; max-width: 680px; }
+
+/* ── KEY ROW ── */
+.keys { display: flex; flex-wrap: wrap; gap: 5px; margin-bottom: 22px; }
+.kbtn { background: var(--surface); border: 1px solid var(--border); color: var(--text-dim); padding: 5px 12px; border-radius: 6px; font: 500 13px/1 'Inter',sans-serif; cursor: pointer; min-width: 44px; text-align: center; transition: all .2s; }
+.kbtn:hover { border-color: var(--gold-dim); color: var(--text); }
+.kbtn.on { background: var(--gold); color: #0c0c1a; border-color: var(--gold); font-weight: 700; }
+
+/* ── CARDS ── */
+.card { background: var(--surface); border: 1px solid var(--border); border-radius: 12px; padding: 20px; }
+
+/* ── FAMILIES GRID ── */
+.fam-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(290px, 1fr)); gap: 18px; margin-bottom: 28px; }
+.fam-card { background: var(--surface); border: 1px solid var(--border); border-radius: 12px; padding: 22px; position: relative; overflow: hidden; }
+.fam-card::after { content:''; position:absolute; top:0;left:0;right:0;height:3px; border-radius:12px 12px 0 0; }
+.fam-a::after { background: var(--fa); }
+.fam-b::after { background: var(--fb); }
+.fam-c::after { background: var(--fc); }
+.fam-name { font-family:'Playfair Display',serif; font-size:19px; margin-bottom:3px; }
+.fam-a .fam-name { color: var(--fa); }
+.fam-b .fam-name { color: var(--fb); }
+.fam-c .fam-name { color: var(--fc); }
+.fam-notes { font-size:11px; color:var(--text-dim); margin-bottom:14px; letter-spacing:.08em; }
+.d7-item { display:flex; align-items:center; gap:9px; padding:9px 12px; background:var(--surface2); border:1px solid var(--border); border-radius:8px; cursor:pointer; transition:all .2s; margin-bottom:6px; }
+.d7-item:hover { border-color: var(--gold-dim); }
+.d7-item.sel { border-color: var(--gold); background: rgba(232,184,75,.08); }
+.d7-item.tri { border-color: var(--rose); background: rgba(240,120,120,.08); }
+.d7-chord { font-weight:700; font-size:15px; min-width:38px; }
+.fam-a .d7-chord { color: var(--fa); }
+.fam-b .d7-chord { color: var(--fb); }
+.fam-c .d7-chord { color: var(--fc); }
+.d7-low { font-size:11px; color:var(--text-dim); flex:1; }
+.d7-res { font-size:11px; color:var(--gold); }
+.tt-badge { font-size:9px; color:var(--rose); border:1px solid var(--rose); border-radius:3px; padding:1px 4px; flex-shrink:0; }
+
+/* ── RULES ── */
+.rules-grid { display:grid; grid-template-columns:repeat(auto-fit, minmax(220px,1fr)); gap:10px; }
+.rule-card { background:var(--surface); border:1px solid var(--border); border-radius:10px; padding:14px; }
+.rule-ttl { font-size:11px; font-weight:700; color:var(--gold); text-transform:uppercase; letter-spacing:.1em; margin-bottom:5px; }
+.rule-body { font-size:12px; color:var(--text); margin-bottom:5px; line-height:1.5; }
+.rule-eg { font-size:11px; color:var(--text-dim); font-style:italic; }
+
+/* ── VOICING TABLE ── */
+.vtable { display:flex; flex-direction:column; gap:7px; }
+.vrow { display:flex; align-items:center; gap:10px; padding:13px 16px; background:var(--surface); border:1px solid var(--border); border-radius:10px; flex-wrap:wrap; transition:border-color .2s; }
+.vrow:hover { border-color: var(--gold-dim); }
+.vlbl { font-size:13px; font-weight:700; color:var(--gold); min-width:18px; }
+.vrule { font-size:12px; color:var(--text-dim); flex:1; min-width:160px; }
+.vsub-wrap { display:flex; align-items:center; gap:7px; margin-left:auto; }
+.vorig { font-size:14px; font-weight:600; color:var(--text); }
+.varrow { font-size:13px; color:var(--text-dim); }
+.vsub { font-size:14px; font-weight:700; padding:4px 10px; border-radius:6px; }
+.vsub.tmaj { background:rgba(62,207,202,.14); color:var(--teal); }
+.vsub.tdom { background:rgba(232,184,75,.14); color:var(--gold); }
+.vsub.tmin { background:rgba(155,127,232,.14); color:var(--purple); }
+
+/* ── SCALE NOTES ROW ── */
+.snotes { display:flex; gap:5px; flex-wrap:wrap; margin-bottom:14px; align-items:flex-end; }
+.snote-wrap { display:flex; flex-direction:column; align-items:center; gap:3px; }
+.snote { display:inline-flex; align-items:center; justify-content:center; width:42px; height:42px; border-radius:8px; font-weight:700; font-size:12px; border:2px solid transparent; }
+.snote.s6   { background:rgba(232,184,75,.18); border-color:var(--gold); color:var(--gold); }
+.snote.sdim { background:rgba(155,127,232,.18); border-color:var(--purple); color:var(--purple); }
+.snote.salt { background:rgba(240,120,120,.18); border-color:var(--rose); color:var(--rose); }
+.snote.sdom { background:rgba(232,184,75,.18); border-color:var(--gold); color:var(--gold); }
+.snote-sub { font-size:9px; color:var(--rose); font-weight:700; height:12px; }
+
+.slegend { display:flex; gap:14px; flex-wrap:wrap; margin-bottom:18px; }
+.sleg { display:flex; align-items:center; gap:5px; font-size:12px; color:var(--text-dim); }
+.sdot { width:11px; height:11px; border-radius:3px; flex-shrink:0; }
+.sdot.dg { background:var(--gold); }
+.sdot.dp { background:var(--purple); }
+.sdot.dr { background:var(--rose); }
+
+.piano-wrap { overflow-x:auto; margin:14px 0; padding:4px 0; }
+
+.sinfo-grid { display:grid; grid-template-columns:repeat(auto-fit, minmax(140px,1fr)); gap:10px; margin-top:18px; }
+.sinfo-box { background:var(--surface); border:1px solid var(--border); border-radius:10px; padding:13px; text-align:center; }
+.sinfo-lbl { font-size:10px; color:var(--text-dim); text-transform:uppercase; letter-spacing:.1em; margin-bottom:5px; }
+.sinfo-val { font-size:16px; font-weight:700; color:var(--gold); }
+
+.alt-grid { display:grid; grid-template-columns:repeat(4,1fr); gap:10px; margin-top:18px; }
+.alt-box { background:rgba(240,120,120,.09); border:1px solid rgba(240,120,120,.3); border-radius:10px; padding:14px; text-align:center; }
+.alt-name { font-size:10px; color:var(--rose); text-transform:uppercase; letter-spacing:.1em; margin-bottom:5px; }
+.alt-note { font-size:22px; font-weight:700; color:var(--rose); }
+
+/* ── EXERCISES ── */
+.prog-wrap { margin-bottom:22px; }
+.prog-lbl { display:flex; justify-content:space-between; font-size:12px; color:var(--text-dim); margin-bottom:7px; }
+.prog-bar { height:5px; background:var(--surface2); border-radius:3px; overflow:hidden; }
+.prog-fill { height:100%; background:var(--gold); border-radius:3px; transition:width .4s; }
+
+.lvl-section { margin-bottom:26px; }
+.lvl-hdr { display:flex; align-items:center; gap:10px; margin-bottom:12px; }
+.lvl-badge { font-size:10px; font-weight:700; letter-spacing:.14em; text-transform:uppercase; padding:3px 10px; border-radius:10px; }
+.l1 .lvl-badge { background:rgba(62,207,202,.14); color:var(--teal); border:1px solid var(--teal); }
+.l2 .lvl-badge { background:rgba(155,127,232,.14); color:var(--purple); border:1px solid var(--purple); }
+.l3 .lvl-badge { background:rgba(232,184,75,.14); color:var(--gold); border:1px solid var(--gold); }
+.l4 .lvl-badge { background:rgba(240,120,120,.14); color:var(--rose); border:1px solid var(--rose); }
+.lvl-title { font-size:13px; font-weight:600; color:var(--text); }
+
+.ex-card { background:var(--surface); border:1px solid var(--border); border-radius:10px; overflow:hidden; transition:border-color .2s; margin-bottom:8px; }
+.ex-card.done { border-color:rgba(62,207,202,.28); opacity:.72; }
+.ex-hdr { display:flex; align-items:center; gap:12px; padding:14px 16px; cursor:pointer; }
+.ex-check { width:20px; height:20px; border:2px solid var(--border); border-radius:50%; display:flex; align-items:center; justify-content:center; cursor:pointer; transition:all .2s; flex-shrink:0; }
+.ex-check.chk { background:var(--teal); border-color:var(--teal); }
+.ex-check.chk::after { content:'✓'; font-size:11px; color:#0c0c1a; font-weight:700; }
+.ex-num { font-size:11px; font-weight:700; color:var(--text-dim); min-width:22px; }
+.ex-name { font-size:13px; font-weight:600; color:var(--text); flex:1; }
+.ex-arr { font-size:11px; color:var(--text-dim); transition:transform .2s; }
+.ex-card.open .ex-arr { transform:rotate(180deg); }
+.ex-body { display:none; padding:0 16px 16px; border-top:1px solid var(--border); }
+.ex-card.open .ex-body { display:block; }
+.ex-desc { font-size:13px; color:var(--text); line-height:1.7; margin-bottom:11px; padding-top:13px; }
+.ex-tip { font-size:12px; color:var(--gold); font-style:italic; background:rgba(232,184,75,.07); border-left:3px solid var(--gold); padding:9px 13px; border-radius:0 6px 6px 0; line-height:1.6; }
+
+@media(max-width:600px){
+  .fam-grid { grid-template-columns:1fr; }
+  .alt-grid { grid-template-columns:repeat(2,1fr); }
+  .vrow { flex-direction:column; align-items:flex-start; }
+  .vsub-wrap { margin-left:0; }
+}
+</style>
+</head>
+<body>
+
+<header class="hdr">
+  <h1>Barry Harris Harmony</h1>
+  <p>Diminished Families · 6-Diminished Scales · Chord Substitutions</p>
+</header>
+
+<nav class="tabs" id="tabs">
+  <button class="tab on" data-panel="families">Dim7 Families</button>
+  <button class="tab" data-panel="voicings">6th Voicings</button>
+  <button class="tab" data-panel="maj6dim">Maj6 Dim Scales</button>
+  <button class="tab" data-panel="altered">Altered Scales</button>
+  <button class="tab" data-panel="exercises">Exercises</button>
+</nav>
+
+<!-- PANEL 1 -->
+<div class="panel on" id="panel-families">
+  <h2 class="sec-title">The Three Diminished 7th Families</h2>
+  <p class="sec-desc">Only three distinct dim7 chords exist. Each generates four dominant 7th chords by lowering any one note a half step. Click any dom7 to highlight its tritone substitute within the family.</p>
+  <div class="fam-grid" id="fam-grid"></div>
+  <h3 style="font-family:'Playfair Display',serif;color:var(--text-dim);font-size:15px;margin-bottom:12px;">Functional Rules</h3>
+  <div class="rules-grid" id="rules-grid"></div>
+</div>
+
+<!-- PANEL 2 -->
+<div class="panel" id="panel-voicings">
+  <h2 class="sec-title">6th Voicing Substitutions</h2>
+  <p class="sec-desc">Barry Harris thinks in 6th chord form rather than 7ths. Select a key to see all five voicing substitutions — enabling stepwise motion along the 6-diminished scale.</p>
+  <div class="keys" id="v-keys"></div>
+  <div class="vtable" id="v-table"></div>
+</div>
+
+<!-- PANEL 3 -->
+<div class="panel" id="panel-maj6dim">
+  <h2 class="sec-title">Major 6-Diminished Scales</h2>
+  <p class="sec-desc">Major 6th chord + leading-tone dim7 (half step below tonic) = 8-note scale. Every step alternates: tonic 6th chord tone (stable) ↔ dim7 passing tone (dominant motion).</p>
+  <div class="keys" id="m6-keys"></div>
+  <div id="m6-display" class="card"></div>
+</div>
+
+<!-- PANEL 4 -->
+<div class="panel" id="panel-altered">
+  <h2 class="sec-title">Minor 6 Dim — Altered Scale Approach</h2>
+  <p class="sec-desc">For any dom7 with altered tones, use the minor 6 dim scale starting a half step above the dom7 root. This 8-note scale simultaneously covers ♭9, ♯9, ♭5/♯11, and ♭13.</p>
+  <div class="keys" id="a-keys"></div>
+  <div id="a-display" class="card"></div>
+</div>
+
+<!-- PANEL 5 -->
+<div class="panel" id="panel-exercises">
+  <h2 class="sec-title">10 Graded Piano Exercises</h2>
+  <p class="sec-desc">Work through all four levels in order. Check off each exercise as you master it.</p>
+  <div class="prog-wrap">
+    <div class="prog-lbl"><span>Practice Progress</span><span id="prog-txt">0 / 10 completed</span></div>
+    <div class="prog-bar"><div class="prog-fill" id="prog-fill" style="width:0%"></div></div>
+  </div>
+  <div id="ex-container"></div>
+</div>
+
+<script>
+// ══════════════════════════════════════════════════
+// DATA
+// ══════════════════════════════════════════════════
+
+const FAMILIES = [
+  {
+    id:'a', cls:'fam-a', name:'C♯ dim7', notes:'C♯ — E — G — B♭',
+    dom7s:[
+      {chord:'C7',   low:'C♯ → C',  res:'F'},
+      {chord:'E♭7',  low:'E → E♭',  res:'A♭'},
+      {chord:'F♯7',  low:'G → F♯',  res:'B'},
+      {chord:'A7',   low:'B♭ → A',  res:'D'},
+    ],
+    tritones:[['C7','F♯7'],['E♭7','A7']]
+  },
+  {
+    id:'b', cls:'fam-b', name:'D dim7', notes:'D — F — A♭ — B',
+    dom7s:[
+      {chord:'D♭7',  low:'D → D♭',  res:'G♭'},
+      {chord:'E7',   low:'F → E',   res:'A'},
+      {chord:'G7',   low:'A♭ → G',  res:'C'},
+      {chord:'B♭7',  low:'B → B♭',  res:'E♭'},
+    ],
+    tritones:[['D♭7','G7'],['E7','B♭7']]
+  },
+  {
+    id:'c', cls:'fam-c', name:'E♭ dim7', notes:'E♭ — G♭ — A — C',
+    dom7s:[
+      {chord:'D7',   low:'E♭ → D',  res:'G'},
+      {chord:'F7',   low:'G♭ → F',  res:'B♭'},
+      {chord:'A♭7',  low:'A → A♭',  res:'D♭'},
+      {chord:'B7',   low:'C → B',   res:'E'},
+    ],
+    tritones:[['D7','A♭7'],['F7','B7']]
+  }
+];
+
+const RULES = [
+  {t:'Full Substitution',     b:'Any dom7 in a family can sub for any other',             e:'C7 ↔ E♭7 ↔ F♯7 ↔ A7'},
+  {t:'Extended Dominant',     b:'Two dom7s from the same family create richer voicings',   e:'C7 + F♯7 = C13♭5'},
+  {t:'Circle of 5ths',        b:'Each dom7 resolves to the key a perfect 5th below',       e:'C7→F · E♭7→A♭ · F♯7→B · A7→D'},
+  {t:'Built-in Tritone Subs', b:'Opposite members of each family are tritone substitutes', e:'C7 ↔ F♯7  |  E♭7 ↔ A7'},
+];
+
+const KEYS = ['C','D♭','D','E♭','E','F','F♯','G','A♭','A','B♭','B'];
+const DOM7S = ['C7','D♭7','D7','E♭7','E7','F7','F♯7','G7','A♭7','A7','B♭7','B7'];
+
+const VOICINGS = {
+  'C':  {maj7:'G6',   d5:'Gm6',   dh:'D♭m6', m7:'E♭6',  m7b5:'E♭m6'},
+  'D♭': {maj7:'A♭6',  d5:'A♭m6',  dh:'Dm6',  m7:'E6',   m7b5:'Em6'},
+  'D':  {maj7:'A6',   d5:'Am6',   dh:'E♭m6', m7:'F6',   m7b5:'Fm6'},
+  'E♭': {maj7:'B♭6',  d5:'B♭m6',  dh:'Em6',  m7:'G♭6',  m7b5:'G♭m6'},
+  'E':  {maj7:'B6',   d5:'Bm6',   dh:'Fm6',  m7:'G6',   m7b5:'Gm6'},
+  'F':  {maj7:'C6',   d5:'Cm6',   dh:'F♯m6', m7:'A♭6',  m7b5:'A♭m6'},
+  'F♯': {maj7:'C♯6',  d5:'C♯m6',  dh:'Gm6',  m7:'A6',   m7b5:'Am6'},
+  'G':  {maj7:'D6',   d5:'Dm6',   dh:'A♭m6', m7:'B♭6',  m7b5:'B♭m6'},
+  'A♭': {maj7:'E♭6',  d5:'E♭m6',  dh:'Am6',  m7:'C♭6',  m7b5:'Bm6'},
+  'A':  {maj7:'E6',   d5:'Em6',   dh:'B♭m6', m7:'C6',   m7b5:'Cm6'},
+  'B♭': {maj7:'F6',   d5:'Fm6',   dh:'Bm6',  m7:'D♭6',  m7b5:'D♭m6'},
+  'B':  {maj7:'F♯6',  d5:'F♯m6',  dh:'Cm6',  m7:'D6',   m7b5:'Dm6'},
+};
+
+const VORIG = {
+  'C':  {maj7:'Cmaj7', d5:'C7', dh:'C7', m7:'Cm7', m7b5:'Cm7♭5'},
+  'D♭': {maj7:'D♭maj7',d5:'D♭7',dh:'D♭7',m7:'D♭m7',m7b5:'D♭m7♭5'},
+  'D':  {maj7:'Dmaj7', d5:'D7', dh:'D7', m7:'Dm7', m7b5:'Dm7♭5'},
+  'E♭': {maj7:'E♭maj7',d5:'E♭7',dh:'E♭7',m7:'E♭m7',m7b5:'E♭m7♭5'},
+  'E':  {maj7:'Emaj7', d5:'E7', dh:'E7', m7:'Em7', m7b5:'Em7♭5'},
+  'F':  {maj7:'Fmaj7', d5:'F7', dh:'F7', m7:'Fm7', m7b5:'Fm7♭5'},
+  'F♯': {maj7:'F♯maj7',d5:'F♯7',dh:'F♯7',m7:'F♯m7',m7b5:'F♯m7♭5'},
+  'G':  {maj7:'Gmaj7', d5:'G7', dh:'G7', m7:'Gm7', m7b5:'Gm7♭5'},
+  'A♭': {maj7:'A♭maj7',d5:'A♭7',dh:'A♭7',m7:'A♭m7',m7b5:'A♭m7♭5'},
+  'A':  {maj7:'Amaj7', d5:'A7', dh:'A7', m7:'Am7', m7b5:'Am7♭5'},
+  'B♭': {maj7:'B♭maj7',d5:'B♭7',dh:'B♭7',m7:'B♭m7',m7b5:'B♭m7♭5'},
+  'B':  {maj7:'Bmaj7', d5:'B7', dh:'B7', m7:'Bm7', m7b5:'Bm7♭5'},
+};
+
+const VRULES = [
+  {k:'maj7', l:'a', r:'Maj7 → Maj6 (root = 5th of key)',       tc:'tmaj'},
+  {k:'d5',   l:'b', r:'Dom7 → min6 (root = 5th of dom)',       tc:'tdom'},
+  {k:'dh',   l:'c', r:'Dom7 → min6 (root = ½ step above dom)', tc:'tdom'},
+  {k:'m7',   l:'d', r:'min7 → Maj6 (inversion — same notes)',  tc:'tmin'},
+  {k:'m7b5', l:'e', r:'min7♭5 → min6 (inversion)',             tc:'tmin'},
+];
+
+const MAJ6 = {
+  'C':  {maj:['C','E','G','A'],  dim:['B','D','F','A♭'],  sc:['C','D','E','F','G','A♭','A','B'],  vt:'G7', vr:'E7'},
+  'D♭': {maj:['D♭','F','A♭','B♭'],dim:['C','E♭','G♭','A'],sc:['D♭','E♭','F','G♭','A♭','A','B♭','C'],vt:'A♭7',vr:'F7'},
+  'D':  {maj:['D','F♯','A','B'], dim:['C♯','E','G','B♭'], sc:['D','E♭','E','F♯','G','A','B♭','B'],  vt:'A7', vr:'F♯7'},
+  'E♭': {maj:['E♭','G','B♭','C'],dim:['D','F','A♭','B'],  sc:['E♭','F','G','A♭','B♭','B','C','D'],  vt:'B♭7',vr:'G7'},
+  'E':  {maj:['E','G♯','B','C♯'],dim:['D♯','F♯','A','C'], sc:['E','F♯','G♯','A','B','C','C♯','D♯'],  vt:'B7', vr:'G♯7'},
+  'F':  {maj:['F','A','C','D'],  dim:['E','G','B♭','D♭'],  sc:['F','G','A','B♭','C','D♭','D','E'],   vt:'C7', vr:'A7'},
+  'F♯': {maj:['F♯','A♯','C♯','D♯'],dim:['F','A♭','B','D'],sc:['F♯','G♯','A♯','B','C♯','D','D♯','F'],vt:'D♭7',vr:'B♭7'},
+  'G':  {maj:['G','B','D','E'],  dim:['F♯','A','C','E♭'],  sc:['G','A','B','C','D','E♭','E','F♯'],   vt:'D7', vr:'B7'},
+  'A♭': {maj:['A♭','C','E♭','F'],dim:['G','B♭','D♭','E'],  sc:['A♭','B♭','C','D♭','E♭','E','F','G'],  vt:'E♭7',vr:'C7'},
+  'A':  {maj:['A','C♯','E','F♯'],dim:['G♯','B','D','F'],   sc:['A','B','C♯','D','E','F','F♯','G♯'],   vt:'E7', vr:'C♯7'},
+  'B♭': {maj:['B♭','D','F','G'], dim:['A','C','E♭','G♭'],  sc:['B♭','C','D','E♭','F','G♭','G','A'],   vt:'F7', vr:'D7'},
+  'B':  {maj:['B','D♯','F♯','G♯'],dim:['A♯','C♯','E','G'], sc:['B','C♯','D♯','E','F♯','G','G♯','A♯'],  vt:'F♯7',vr:'D♯7'},
+};
+
+const ALT = {
+  'C7':  {lbl:'D♭ m6 dim', sc:['D♭','E♭','E','G♭','A♭','A','B♭','C'],  b9:'D♭',s9:'E♭',b5:'G♭',b13:'A♭'},
+  'D♭7': {lbl:'D m6 dim',  sc:['D','E','F','G','A','B♭','B','C♯'],      b9:'D', s9:'E', b5:'G', b13:'A'},
+  'D7':  {lbl:'E♭ m6 dim', sc:['E♭','F','G♭','A♭','B♭','B','C','D'],   b9:'E♭',s9:'F', b5:'A♭',b13:'B♭'},
+  'E♭7': {lbl:'E m6 dim',  sc:['E','F♯','G','A','B','C','C♯','E♭'],    b9:'E', s9:'F♯',b5:'A', b13:'B'},
+  'E7':  {lbl:'F m6 dim',  sc:['F','G','A♭','B♭','C','D♭','D','E'],    b9:'F', s9:'G', b5:'B♭',b13:'C'},
+  'F7':  {lbl:'G♭ m6 dim', sc:['G♭','A♭','A','B','D♭','D','E♭','F'],   b9:'G♭',s9:'A♭',b5:'B', b13:'D♭'},
+  'F♯7': {lbl:'G m6 dim',  sc:['G','A','B♭','C','D','E♭','E','F♯'],    b9:'G', s9:'A', b5:'C', b13:'E♭'},
+  'G7':  {lbl:'A♭ m6 dim', sc:['A♭','B♭','B','D♭','E♭','E','F','G'],   b9:'A♭',s9:'B♭',b5:'D♭',b13:'E♭'},
+  'A♭7': {lbl:'A m6 dim',  sc:['A','B','C','D','E','F','F♯','A♭'],      b9:'A', s9:'B', b5:'D', b13:'E'},
+  'A7':  {lbl:'B♭ m6 dim', sc:['B♭','C','D♭','E♭','F','G♭','G','A'],   b9:'B♭',s9:'C', b5:'E♭',b13:'F'},
+  'B♭7': {lbl:'B m6 dim',  sc:['B','C♯','D','E','F♯','G','A♭','B♭'],   b9:'B', s9:'C♯',b5:'E', b13:'G♭'},
+  'B7':  {lbl:'C m6 dim',  sc:['C','D','E♭','F','G','A♭','A','B'],      b9:'C', s9:'D', b5:'F', b13:'G'},
+};
+
+const EXERCISES = [
+  {level:1, name:'Foundation', items:[
+    {n:1, t:'Dim7 Family Arpeggios',
+     d:'Memorize all three dim7 families. Play each family\'s dim7 as a broken arpeggio (RH ascending, LH descending), then immediately arpeggiate all four of its related dom7 chords. Example: C♯dim7 → C7 → E♭7 → F♯7 → A7. Then Ddim7 → D♭7 → E7 → G7 → B♭7. Then E♭dim7 → D7 → F7 → A♭7 → B7. Cycle all three families daily.',
+     tip:'Practice at a strict quarter = 60. Zero hesitation between the dim7 and its four dom7s is the goal. This single drill underpins every other concept in this system.'},
+    {n:2, t:'Dim7 to Dom7: Lower-Each-Note Drill',
+     d:'Take any dim7 chord (e.g. Ddim7 = D-F-A♭-B). Hold all four notes, then slowly lower each note one half step while keeping the other three stationary. Name the resulting dom7 root aloud every time. Rotate through all four notes of each family. Practice in closed voicing first, then open voicings.',
+     tip:'You are physically feeling each lowered note becoming a root. The ear and hand learn the relationship simultaneously.'},
+  ]},
+  {level:2, name:'Scales', items:[
+    {n:3, t:'Major 6 Dim Scale — Single Hand, All 12 Keys',
+     d:'Play the major 6 dim scale for a given key with one hand. Ascending, identify each note as either a 6th chord tone or a dim7 passing tone. Descend. Aim for even tone. Work through all 12 keys. Start with C, then cycle of 4ths.',
+     tip:'Think in two layers, not eight notes. The 6th chord layer is the "ground"; the dim7 layer is the "motion." The back-and-forth IS the I-V motion.'},
+    {n:4, t:'Minor 6 Dim Scale — Single Hand, All 12 Keys',
+     d:'Same approach as Ex. 3 but with the minor 6 dim scale. For each dom7, play the corresponding min6 dim scale (root always a half step above the dom7 root). Name the altered tones aloud: ♭9, ♯9, ♭5, ♭13. Cross-reference the table until the patterns are automatic.',
+     tip:'You should predict each altered tone before playing it. These are not abstract intervals — they are chord tones and passing tones of two familiar chord shapes.'},
+    {n:5, t:'Contrary Motion — Major 6 Dim Scale',
+     d:'Start both hands on the same note (middle C). Move RH up the C major 6 dim scale step by step while LH moves down in mirror image. At each position, fill in inner voices to make a full closed voicing. You will naturally alternate: major 6th voicing → dim7 voicing → maj6 → dim7... Repeat in all 12 keys.',
+     tip:'Once comfortable, drop the tenor voice an octave to get open voicings. This is Barry\'s core etude — spend significant daily time here.'},
+  ]},
+  {level:3, name:'Voicings', items:[
+    {n:6, t:'Dom7 Substitution Resolve — Same Family, One Target',
+     d:'Choose a target chord (e.g. E♭maj7). All four dom7s from the C♯dim7 family resolve to E♭ (C7, E♭7, F♯7, A7). Voice each as a rootless RH voicing over a shell (root-7th) LH, then resolve each to E♭6 or E♭maj7. Practice all four resolutions back-to-back, then change target.',
+     tip:'Keep the LH shell constant while the RH voicing changes. This isolates the upper-voice color and lets the bass declare the resolution.'},
+    {n:7, t:'Float Voicings Up the Dim7 Arpeggio',
+     d:'Take a 2-3 note dom7 fragment (e.g. B♭7: D-A♭). Move that exact shape up by minor 3rds (+3 semitones): D-A♭ → F-B → A♭-D → B-F. Each position is a valid sub-voicing for a different dom7 in the C♯dim7 family. Practice RH alone first, then add LH root-7th shell.',
+     tip:'The voicing shape stays identical; only the pitch level shifts. Barry calls this "floating the voicing up the arpeggio." Start slowly so the ear registers the same color in each register.'},
+    {n:8, t:'ii-V-I with Minor 6 Dim Altered Voicings',
+     d:'Practice Dm7 - G7 - Cmaj7 (ii-V-I in C). For G7, draw voicings exclusively from the A♭ m6 dim scale (A♭ B♭ B D♭ E♭ E F G). Move stepwise up or down that scale across two beats, then resolve to C6. Transpose to all 12 keys.',
+     tip:'The stepwise motion inside the altered scale makes the resolution feel inevitable. You are generating harmonic momentum, not playing a static altered chord.'},
+  ]},
+  {level:4, name:'Borrowed Tones', items:[
+    {n:9, t:'Single Borrowed Tone — Dom Root Into Dim7 Voicing',
+     d:'Take a dim7 voicing (e.g. Bdim7: B-D-F-A♭). "Borrow" the root of one of its four related dom7 chords by replacing one dim7 note with the note a half step lower. The result creates a major 7th interval — Barry\'s "crunchy" sound. On the next beat, restore the full dim7. Practice with all four possible borrowed roots.',
+     tip:'The most effective borrowed tones form a major 7th with another note already in the voicing. That half-step dissonance is intentional tension, not an error.'},
+    {n:10, t:'Two Borrowed Dom Roots in One Dim7 Voicing',
+     d:'Extend Ex. 9: simultaneously borrow two dom7 roots from the same family into one voicing (e.g. from C♯dim7, borrow E and B♭ into a Bdim7 voicing). Dense half-step clusters result. Hold one beat, then resolve both tones upward into the full dim7. Apply to ii-V-I, resolving to the tonic 6th chord.',
+     tip:'Two borrowed tones create the characteristic crunchy major 7th sound before resolving. Practice in contrary motion for the most dramatic effect.'},
+  ]},
+];
+
+// ══════════════════════════════════════════════════
+// PIANO SVG
+// ══════════════════════════════════════════════════
+
+function norm(n) {
+  return {'D♭':'C♯','E♭':'D♯','G♭':'F♯','A♭':'G♯','B♭':'A♯','C♭':'B','F♭':'E','E♯':'F','B♯':'C'}[n] || n;
+}
+
+function piano(notes, types) {
+  const W=34, WH=86, BW=22, BH=54;
+  const whites = ['C','D','E','F','G','A','B'];
+  const blacks = [
+    {n:'C♯', x:W-BW/2},   {n:'D♯', x:2*W-BW/2},
+    {n:'F♯', x:4*W-BW/2}, {n:'G♯', x:5*W-BW/2}, {n:'A♯', x:6*W-BW/2},
+  ];
+
+  function hi(note) { return notes.some(h => norm(h) === norm(note)); }
+
+  function col(note) {
+    if (!types) return '#e8b84b';
+    for (const [k, v] of Object.entries(types)) {
+      if (norm(k) === norm(note)) {
+        if (v==='sdim') return '#9b7fe8';
+        if (v==='salt') return '#f07878';
+        return '#e8b84b';
+      }
+    }
+    return '#e8b84b';
+  }
+
+  let s = `<svg width="${W*7}" height="${WH+4}" xmlns="http://www.w3.org/2000/svg">`;
+  whites.forEach((n,i) => {
+    const x=i*W, h=hi(n), c=h?col(n):'#1a1a38', tc=h?'#0c0c1a':'transparent';
+    s += `<rect x="${x+1}" y="1" width="${W-2}" height="${WH-2}" rx="3" fill="${c}" stroke="#252550" stroke-width="1"/>`;
+    if(h) s += `<text x="${x+W/2}" y="${WH-9}" text-anchor="middle" font-size="8" font-family="Inter,sans-serif" fill="${tc}" font-weight="700">${n}</text>`;
+  });
+  blacks.forEach(({n,x}) => {
+    const h=hi(n), c=h?col(n):'#0c0c1a', tc=h?'#0c0c1a':'transparent';
+    s += `<rect x="${x}" y="1" width="${BW}" height="${BH}" rx="3" fill="${c}" stroke="#252550" stroke-width="1"/>`;
+    if(h) s += `<text x="${x+BW/2}" y="${BH-5}" text-anchor="middle" font-size="7" font-family="Inter,sans-serif" fill="${tc}" font-weight="700">${n}</text>`;
+  });
+  return s + '</svg>';
+}
+
+// ══════════════════════════════════════════════════
+// RENDER FUNCTIONS
+// ══════════════════════════════════════════════════
+
+function renderFamilies() {
+  document.getElementById('fam-grid').innerHTML = FAMILIES.map(f => `
+    <div class="fam-card ${f.cls}">
+      <div class="fam-name">${f.name}</div>
+      <div class="fam-notes">${f.notes}</div>
+      <div id="dl-${f.id}">
+        ${f.dom7s.map((d,i) => `
+          <div class="d7-item" data-fam="${f.id}" data-idx="${i}" data-chord="${d.chord}" onclick="pickDom('${f.id}',${i})">
+            <span class="d7-chord">${d.chord}</span>
+            <span class="d7-low">${d.low}</span>
+            <span class="d7-res">→ ${d.res}</span>
+          </div>`).join('')}
+      </div>
+    </div>`).join('');
+
+  document.getElementById('rules-grid').innerHTML = RULES.map(r => `
+    <div class="rule-card">
+      <div class="rule-ttl">${r.t}</div>
+      <div class="rule-body">${r.b}</div>
+      <div class="rule-eg">${r.e}</div>
+    </div>`).join('');
+}
+
+function pickDom(fid, idx) {
+  document.querySelectorAll('.d7-item').forEach(el => el.classList.remove('sel','tri'));
+  const fam = FAMILIES.find(f => f.id === fid);
+  const chord = fam.dom7s[idx].chord;
+  let tri = null;
+  for (const p of fam.tritones) if (p.includes(chord)) { tri = p.find(c => c !== chord); break; }
+  document.querySelector(`[data-fam="${fid}"][data-idx="${idx}"]`).classList.add('sel');
+  if (tri) document.querySelectorAll(`[data-fam="${fid}"]`).forEach(el => { if(el.dataset.chord===tri) el.classList.add('tri'); });
+}
+
+function renderVoicings(key) {
+  const v = VOICINGS[key], o = VORIG[key];
+  document.getElementById('v-table').innerHTML = VRULES.map(r => `
+    <div class="vrow">
+      <span class="vlbl">${r.l}</span>
+      <span class="vrule">${r.r}</span>
+      <div class="vsub-wrap">
+        <span class="vorig">${o[r.k]}</span>
+        <span class="varrow">→</span>
+        <span class="vsub ${r.tc}">${v[r.k]}</span>
+      </div>
+    </div>`).join('');
+}
+
+function renderMaj6(key) {
+  const d = MAJ6[key];
+  const tmap = {};
+  d.maj.forEach(n => tmap[n]='s6');
+  d.dim.forEach(n => tmap[n]='sdim');
+
+  const notes = d.sc.map(n => `
+    <div class="snote-wrap">
+      <div class="snote ${tmap[n]||'s6'}">${n}</div>
+    </div>`).join('');
+
+  document.getElementById('m6-display').innerHTML = `
+    <div style="margin-bottom:14px">
+      <span style="font-size:12px;color:var(--text-dim)">8-note scale for </span>
+      <span style="font-size:20px;font-weight:700;color:var(--gold)">${key} major</span>
+    </div>
+    <div class="slegend">
+      <div class="sleg"><div class="sdot dg"></div>6th chord tone (tonic · stable)</div>
+      <div class="sleg"><div class="sdot dp"></div>Dim7 passing tone (dominant · motion)</div>
+    </div>
+    <div class="snotes">${notes}</div>
+    <div class="piano-wrap">${piano(d.sc, tmap)}</div>
+    <div class="sinfo-grid">
+      <div class="sinfo-box">
+        <div class="sinfo-lbl">Maj6 chord</div>
+        <div class="sinfo-val" style="font-size:13px">${d.maj.join(' · ')}</div>
+      </div>
+      <div class="sinfo-box">
+        <div class="sinfo-lbl">Leading-tone dim7</div>
+        <div class="sinfo-val" style="font-size:13px;color:var(--purple)">${d.dim.join(' · ')}</div>
+      </div>
+      <div class="sinfo-box"><div class="sinfo-lbl">V7 (tonic)</div><div class="sinfo-val">${d.vt}</div></div>
+      <div class="sinfo-box"><div class="sinfo-lbl">V7 (rel. minor)</div><div class="sinfo-val">${d.vr}</div></div>
+    </div>`;
+}
+
+function renderAlt(key) {
+  const d = ALT[key];
+  const alts = [d.b9, d.s9, d.b5, d.b13];
+  const tmap = {};
+  d.sc.forEach(n => { tmap[n] = alts.includes(n) ? 'salt' : 'sdom'; });
+
+  const SUBLABELS = {[d.b9]:'♭9', [d.s9]:'♯9', [d.b5]:'♭5', [d.b13]:'♭13'};
+
+  const notes = d.sc.map(n => `
+    <div class="snote-wrap">
+      <div class="snote ${tmap[n]}">${n}</div>
+      <div class="snote-sub">${SUBLABELS[n]||''}</div>
+    </div>`).join('');
+
+  document.getElementById('a-display').innerHTML = `
+    <div style="margin-bottom:14px">
+      <span style="font-size:12px;color:var(--text-dim)">For </span>
+      <span style="font-size:20px;font-weight:700;color:var(--gold)">${key}</span>
+      <span style="font-size:12px;color:var(--text-dim)"> use </span>
+      <span style="font-size:16px;font-weight:600;color:var(--rose)">${d.lbl}</span>
+    </div>
+    <div class="slegend">
+      <div class="sleg"><div class="sdot dg"></div>Dom7 chord / passing tone</div>
+      <div class="sleg"><div class="sdot dr"></div>Altered tone</div>
+    </div>
+    <div class="snotes">${notes}</div>
+    <div class="piano-wrap">${piano(d.sc, tmap)}</div>
+    <div class="alt-grid">
+      <div class="alt-box"><div class="alt-name">♭9</div><div class="alt-note">${d.b9}</div></div>
+      <div class="alt-box"><div class="alt-name">♯9</div><div class="alt-note">${d.s9}</div></div>
+      <div class="alt-box"><div class="alt-name">♭5 / ♯11</div><div class="alt-note">${d.b5}</div></div>
+      <div class="alt-box"><div class="alt-name">♭13</div><div class="alt-note">${d.b13}</div></div>
+    </div>`;
+}
+
+function renderExercises() {
+  const saved = JSON.parse(localStorage.getItem('bh-ex') || '{}');
+  const LCLS = {1:'l1',2:'l2',3:'l3',4:'l4'};
+  document.getElementById('ex-container').innerHTML = EXERCISES.map(lv => `
+    <div class="lvl-section ${LCLS[lv.level]}">
+      <div class="lvl-hdr">
+        <span class="lvl-badge">Level ${lv.level}</span>
+        <span class="lvl-title">${lv.name}</span>
+      </div>
+      ${lv.items.map(ex => {
+        const done = !!saved[ex.n];
+        return `<div class="ex-card ${done?'done':''}" id="ec-${ex.n}">
+          <div class="ex-hdr" onclick="toggleEx(${ex.n})">
+            <div class="ex-check ${done?'chk':''}" id="ck-${ex.n}" onclick="event.stopPropagation();toggleDone(${ex.n})"></div>
+            <span class="ex-num">#${ex.n}</span>
+            <span class="ex-name">${ex.t}</span>
+            <span class="ex-arr">▼</span>
+          </div>
+          <div class="ex-body">
+            <p class="ex-desc">${ex.d}</p>
+            <div class="ex-tip">💡 ${ex.tip}</div>
+          </div>
+        </div>`;
+      }).join('')}
+    </div>`).join('');
+  updateProg();
+}
+
+function toggleEx(n) { document.getElementById(`ec-${n}`).classList.toggle('open'); }
+function toggleDone(n) {
+  const s = JSON.parse(localStorage.getItem('bh-ex')||'{}');
+  s[n] = !s[n];
+  localStorage.setItem('bh-ex', JSON.stringify(s));
+  document.getElementById(`ec-${n}`).classList.toggle('done', !!s[n]);
+  document.getElementById(`ck-${n}`).classList.toggle('chk', !!s[n]);
+  updateProg();
+}
+function updateProg() {
+  const s = JSON.parse(localStorage.getItem('bh-ex')||'{}');
+  const c = Object.values(s).filter(Boolean).length;
+  document.getElementById('prog-txt').textContent = `${c} / 10 completed`;
+  document.getElementById('prog-fill').style.width = `${c*10}%`;
+}
+
+// ══════════════════════════════════════════════════
+// KEY SELECTOR BUILDER
+// ══════════════════════════════════════════════════
+
+function keyBar(id, keys, cb, def=0) {
+  const el = document.getElementById(id);
+  el.innerHTML = keys.map((k,i) =>
+    `<button class="kbtn${i===def?' on':''}" data-val="${k}">${k}</button>`).join('');
+  el.addEventListener('click', e => {
+    const b = e.target.closest('.kbtn'); if(!b) return;
+    el.querySelectorAll('.kbtn').forEach(x => x.classList.remove('on'));
+    b.classList.add('on');
+    cb(b.dataset.val);
+  });
+  cb(keys[def]);
+}
+
+// ══════════════════════════════════════════════════
+// TAB SWITCHING
+// ══════════════════════════════════════════════════
+
+document.getElementById('tabs').addEventListener('click', e => {
+  const t = e.target.closest('.tab'); if(!t) return;
+  document.querySelectorAll('.tab').forEach(x => x.classList.remove('on'));
+  document.querySelectorAll('.panel').forEach(x => x.classList.remove('on'));
+  t.classList.add('on');
+  document.getElementById(`panel-${t.dataset.panel}`).classList.add('on');
+});
+
+// ══════════════════════════════════════════════════
+// INIT
+// ══════════════════════════════════════════════════
+
+renderFamilies();
+keyBar('v-keys',  KEYS,  renderVoicings);
+keyBar('m6-keys', KEYS,  renderMaj6);
+keyBar('a-keys',  DOM7S, renderAlt);
+renderExercises();
+</script>
+</body>
+</html>
